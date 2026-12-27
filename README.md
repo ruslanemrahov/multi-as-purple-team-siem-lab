@@ -17,7 +17,7 @@ Most lab setups test infrastructure on a single flat `/24` NAT network—hiding 
 
 ## Full 34-Node Multi-AS Topology
 
-![34-Node Multi-AS OPSEC & Network Architecture](./apt_global_infra_topology.png)
+![34-Node Multi-AS OPSEC & Network Architecture](./apt_global_infra.png)
 
 ---
 
@@ -101,7 +101,7 @@ Full CSV addressing table: [`apt_global_ip_plan.csv`](./apt_global_ip_plan.csv).
 ```text
 .
 ├── apt_global_infra.unl                 # Importable PNETLab v5.3 34-node topology (clean 3-tier visual layout)
-├── apt_global_infra_topology.png        # High-resolution Multi-AS network & OPSEC flow diagram
+├── apt_global_infra.png                 # High-resolution 3D PNETLab Multi-AS network & OPSEC diagram
 ├── apt_global_ip_plan.csv               # Complete 34-node IP, ASN, VLAN, and interface inventory
 ├── Obsidian_Lab_Beledcisi.md            # Full 1,030+ line step-by-step engineering runbook (Azerbaijani)
 └── configs/
