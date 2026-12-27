@@ -1,0 +1,29 @@
+# Local credentials, session notes, and full appliance backups containing VM keys
+wazuh-creds.txt
+session.txt
+configs/06-enterprise-and-soc/FortiGate-Full-Backup.conf
+
+# Draft / intermediate screenshots
+kali2.png
+kali-operator.png
+apt_global_infra_topology.svg
+
+# Generated PKI keys, certificates, WireGuard configs, and archives
+*.key
+*.pem
+*.crt
+*.csr
+*.srl
+*.pfx
+*.p12
+*-wg0.conf
+*.tar
+*.tar.gz
+*.bak*
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/

@@ -1,0 +1,24 @@
+SECTION 1: BGP CORE & WAN P2P LINKS (AUTO-CONFIGURED)
+Role,Subnet,Node A,If A,IP A,Node B,If B,IP B
+IXP-CORE-IBGP,100.64.10.0/30,R-IXP-West (AS65000),e0/0,100.64.10.1,R-IXP-East (AS65000),e0/0,100.64.10.2
+IXP-AS65301,100.64.1.0/30,R-IXP-West (AS65000),e0/1,100.64.1.1,R-AS65301-SafeHaven (AS65301),e0/0,100.64.1.2
+IXP-AS65302,100.64.2.0/30,R-IXP-West (AS65000),e0/2,100.64.2.1,R-AS65302-Transit1 (AS65302),e0/0,100.64.2.2
+IXP-AS65303,100.64.3.0/30,R-IXP-East (AS65000),e0/1,100.64.3.1,R-AS65303-Transit2 (AS65303),e0/0,100.64.3.2
+IXP-AS65304,100.64.4.0/30,R-IXP-East (AS65000),e0/2,100.64.4.1,R-AS65304-DomesticISP (AS65304),e0/0,100.64.4.2
+PEER-AS1-AS2,100.64.5.0/30,R-AS65301-SafeHaven (AS65301),e0/1,100.64.5.1,R-AS65302-Transit1 (AS65302),e0/1,100.64.5.2
+PEER-AS2-AS3,100.64.6.0/30,R-AS65302-Transit1 (AS65302),e0/2,100.64.6.1,R-AS65303-Transit2 (AS65303),e0/1,100.64.6.2
+PEER-AS3-AS4,100.64.7.0/30,R-AS65303-Transit2 (AS65303),e0/2,100.64.7.1,R-AS65304-DomesticISP (AS65304),e0/1,100.64.7.2
+TRANSIT-AS2-AS4,100.64.8.0/30,R-AS65302-Transit1 (AS65302),e0/3,100.64.8.1,R-AS65304-DomesticISP (AS65304),e0/2,100.64.8.2
+DOMESTIC-ISP-TO-VICTIM-WAN,100.64.17.0/30,R-AS65304-DomesticISP (AS65304),e1/1,100.64.17.1,FortiGate-Victim (Perimeter FW),port1,100.64.17.2
+
+"SECTION 2: SWITCHED SUBNETS, ISOLATED VPS BLOCKS & vIOS-L2 SPAN LAN"
+Switch / Network,CIDR,Gateway,Connected Hosts & IPs,Operational Purpose
+SW-SafeHaven (VLAN 100),198.51.100.0/24,R-AS65301-SafeHaven (e0/2 -> e0/0: 198.51.100.1),Kali-Operator (eth0: 198.51.100.10); Kali-TeamServer (eth0: 198.51.100.11); BPH-WireGuard-Hub (eth0: 198.51.100.12),"Safe Haven Protected LAN: Kali-Operator (.10), Kali-TeamServer (.11), BPH-WireGuard-Hub (.12)"
+SW-ORB-Pool1 (VLAN 113),203.0.113.0/24,R-AS65302-Transit1 (e1/0 -> e0/0: 203.0.113.1),ORB-Router-T1A (eth0: 203.0.113.10); ORB-Router-T1B (eth0: 203.0.113.11),"Transit Country 1 Residential SOHO Home Routers (.10, .11)"
+VPS-Transit1-Tier2 (Isolated),198.18.14.0/24,R-AS65302-Transit1 (e1/1: 198.18.14.1),Tier2-LongHaul-A (eth0: 198.18.14.10),Isolated Commercial VPS for TLS Termination + JA3/Header Filtering Redirector
+SW-ORB-Pool2 (VLAN 102),192.0.2.0/24,R-AS65303-Transit2 (e0/3 -> e0/0: 192.0.2.1),ORB-Router-T2A (eth0: 192.0.2.10); ORB-Router-T2B (eth0: 192.0.2.11),"Transit Country 2 Residential SOHO Home Routers (.10, .11)"
+SW-CloudOps-T2 (VLAN 116),198.18.16.0/24,R-AS65303-Transit2 (e1/0 -> e0/0: 198.18.16.1),Tier2-Standby-B (eth0: 198.18.16.10); DeadDrop-Web (eth0: 198.18.16.11); Tor-Onion-Portal (eth0: 198.18.16.12),"Cloud Privacy Ops: Standby Tier-2 (.10), HTTPS DeadDrop (.11), Air-Gapped Tor (.12)"
+SW-Domestic-ORB (VLAN 117),198.18.17.0/24,R-AS65304-DomesticISP (e0/3 -> e0/0: 198.18.17.1),ORB-Home-Exit1 (eth0: 198.18.17.10); ORB-Home-Exit2 (eth0: 198.18.17.11),"Victim's Domestic ISP Home Router ORBs (.10, .11) — Trusted Local GeoIP (AZ)"
+SW-Frontline-VPS (VLAN 118),198.18.18.0/24,R-AS65304-DomesticISP (e1/0 -> e0/0: 198.18.18.1),Tier1-L4Proxy-1 (eth0: 198.18.18.10); Tier1-L4Proxy-2 (eth0: 198.18.18.11); FastFlux-DNS (eth0: 198.18.18.12); Phish-Staging (eth0: 198.18.18.13),"Frontline L4 SNI Passthrough Proxies (.10-.11), Fast-Flux DNS (.12), Phish Staging (.13)"
+SW-Victim-CorpLAN (vIOS-L2 VLAN 20 + RX SPAN),10.10.20.0/24 (SSL-VPN Pool: 10.212.134.200-210),FortiGate-Victim (port2 -> Gi0/0: 10.10.20.1),"WinServer-AD-DC (Gi0/1: 10.10.20.10); Win10-Domain-PC (Gi0/2: 10.10.20.11); Zeek-Wazuh-SOC (eth0 -> Gi0/3: 10.10.20.12, eth2 -> Gi1/0 SPAN RX Tap)",Enterprise AD LAN on vIOS-L2 mirroring Gi0/0-3 RX traffic without packet duplication to Zeek eth2
+Cloud0 (pnet0 = 192.168.50.0/24 — DYNAMIC DHCP ONLY),"192.168.50.0/24 (100% Dynamic DHCP, Zero Static IPs)",R-IXP-East (e0/3: DHCP + Dynamic BGP 0.0.0.0/0 + Extended NAT/Host-Protection ACL),"Cloud0-RedOOB: Kali-Operator (eth1), Kali-TeamServer (eth1) | Cloud0-BlueOOB: FortiGate (port3), Zeek-Wazuh (eth1)",Real Internet Breakout & OOB Mgmt using strictly dynamic DHCP leases and full RFC1918 host-LAN isolation

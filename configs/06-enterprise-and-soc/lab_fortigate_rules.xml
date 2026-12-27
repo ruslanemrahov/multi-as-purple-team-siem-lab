@@ -1,0 +1,20 @@
+<group name="local,fortigate,soc_lab,">
+  <rule id="100510" level="6">
+    <if_sid>81618</if_sid>
+    <dstip>198.18.0.0/15</dstip>
+    <description>SOC Lab: CorpLAN outbound session to monitored external edge ($(srcip) -> $(dstip):$(dstport))</description>
+  </rule>
+  <rule id="100511" level="7">
+    <if_sid>81618</if_sid>
+    <srcip>10.212.134.0/24</srcip>
+    <description>SOC Lab: Routed SSL-VPN tunnel traffic to CorpLAN ($(srcip) -> $(dstip):$(dstport))</description>
+  </rule>
+  <rule id="100512" level="10">
+    <if_sid>60106,92657</if_sid>
+    <field name="win.eventdata.ipAddress">^10\.212\.134\.</field>
+    <description>SOC CRITICAL: Contractor SSL-VPN pool ($(win.eventdata.ipAddress)) authenticated to AD as internal user $(win.eventdata.targetUserName) from $(win.eventdata.workstationName)</description>
+    <mitre>
+      <id>T1078.002</id>
+    </mitre>
+  </rule>
+</group>
