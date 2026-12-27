@@ -20,7 +20,7 @@ updated: 2026-12-27
 
 # PNETLab Qlobal Şəbəkə, BGP və Purple Team Arxitektura Ensiklopediyası
 
-![[apt_global_infra_topology.png]]
+![34-Qovşaqlı Multi-AS Topologiya](./apt_global_infra.png)
 
 > [!info] Lab Pasportu
 > - **PNETLab Faylı:** `apt_global_infra.unl` (`/opt/unetlab/labs/RUSLAN/apt_global_infra.unl`)
